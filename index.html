@@ -1,935 +1,997 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thai ↔ Egypt Luggage Search</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; }
- body {
-  margin: 0;
-  font-family: "IBM Plex Sans Thai", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #f5f7fb;
-  color: #172033;
-  -webkit-font-smoothing: antialiased;
-}
-  .container { max-width: 980px; margin: auto; padding: 24px 16px 50px; }
-  header {
-    background: linear-gradient(135deg,#173b70,#2878a8);
-    color: white; padding: 34px 20px; border-radius: 20px;
-    margin-bottom: 20px;
-  }
-h1 { margin: 0 0 8px; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }  
-header p { margin: 0; opacity: .9; }
-  .search-box {
-    background: white; border-radius: 18px; padding: 20px;
-    box-shadow: 0 8px 30px rgba(20,40,80,.08);
-  }
-  .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-  .route {
-      border: 2px solid #e1e6ef; background: #fff; padding: 14px;
-      border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600;
-    }
-  .route.active { border-color: #2878a8; background: #eef8fc; color: #17658e; }
-  .fields { display:grid; grid-template-columns: repeat(3,1fr); gap:12px; }
-  label { font-size: 13px; font-weight: 700; color:#586174; display:block; margin-bottom:6px; }
-  input, select {
-    width:100%; padding:12px; border:1px solid #d8deea; border-radius:10px;
-    font-family: inherit;
-    font-size:15px; background:white;
-  }
-  .actions { display:flex; gap:10px; margin-top:14px; }
-  button {
-    border:0; border-radius:10px; padding:12px 18px; cursor:pointer;
-    font-family: inherit;
-    font-size:15px; font-weight:700;
-  }
-  .primary { background:#176b9a; color:white; flex:1; }
-  .secondary { background:#eef1f6; color:#38445a; }
-  .summary { margin:24px 0 12px; font-weight:800; }
-  .results { display:grid; gap:12px; }
-  .card {
-    background:white; border-radius:16px; padding:18px;
-    box-shadow:0 5px 18px rgba(20,40,80,.06);
-    border:1px solid #e9edf4;
-  }
-  .card-top { display:flex; justify-content:space-between; gap:12px; }
-  .badge { background:#eaf6ed; color:#23713c; padding:5px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; }
-  .badge.traveler { background:#eaf6ed; color:#23713c; }
-  .badge.agent { background:#fff3e0; color:#a35a00; }
-  .badge.unknown { background:#eef1f6; color:#657084; }
-  .badge { display:inline-block; margin-top:6px; }
-  .title { font-size:18px; font-weight:600; text-align:left; }  
-  .title .name { unicode-bidi: isolate; }
-  .meta { color:#657084; margin-top:7px; line-height:1.7; }
-  .price { font-size:18px; font-weight:600; margin-top:10px; }
-  .stock { font-weight:400; color:#657084; }
-  .note {
-    margin-top:10px; padding:10px 12px; border-radius:10px;
-    background:#fff8e8; border:1px solid #f1dfaa;
-    font-size:14px; line-height:1.6; color:#6b5200;
-  }
-  .contact { margin-top:14px; width:100%; background:#172033; color:white; }
-a.contact { display:block; text-align:center; text-decoration:none;
-  padding:12px 18px; border-radius:10px; font-weight:700; }
-.contact-row { display:flex; gap:10px; margin-top:14px; }
-.contact-row .contact { margin-top:0; flex:1; width:auto; }
-a.contact.alt { background:#eef1f6; color:#172033; }
-  .empty { text-align:center; padding:35px 15px; color:#687286; background:white; border-radius:16px; }
-  .notice {
-    margin-top:20px; font-size:12px; line-height:1.6; color:#687286;
-    background:#fff8e8; border:1px solid #f1dfaa; padding:13px; border-radius:12px;
-  }
-    .date-range { display:flex; gap:8px; align-items:center; }
-    .dbox { position:relative; flex:1; min-width:0; margin:0; }
-    .dtext {
-      display:block; padding:10px 8px; border:1px solid #d8deea; border-radius:10px;
-      font-size:15px; background:white; color:#172033; text-align:center;
-    }
-    .dtext.placeholder { color:#8a93a5; }
-    .dbox input {
-      position:absolute; inset:0; width:100%; height:100%;
-      opacity:0; cursor:pointer; padding:0; border:0;
-      z-index:2;
-    }
-    .dbox input::-webkit-calendar-picker-indicator {
-      position:absolute; inset:0; width:100%; height:100%;
-      padding:0; margin:0; cursor:pointer;
-    }
-    @media(max-width:700px){
-    .fields { grid-template-columns:1fr; }
-    .routes { grid-template-columns:1fr; }
-    h1 { font-size:25px; }
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-</style>
+  <title>ThaiEgyptLuggage | ตลาดประกาศไทย-อียิปต์</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="assets/js/supabase.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+            font-family: "IBM Plex Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f5f7fb;
+      color: #172033;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #eee;
+    }
+
+    .navbar {
+      min-height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: bold;
+      color: #1d3557;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .post-button {
+      background: #1d3557;
+      color: white;
+      padding: 11px 17px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .hero {
+      background: #1d3557;
+      color: white;
+      padding: 55px 20px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      margin: 0 0 12px;
+    }
+
+    .hero p {
+      color: #dce5f0;
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .route-section {
+      margin-top: -25px;
+      position: relative;
+    }
+
+    .routes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .route-card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 22px 15px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    }
+
+    .route-card.active {
+      border: 2px solid #1d3557;
+      background: #eef2f8;
+    }
+
+    .route-card strong {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 7px;
+    }
+
+    .route-card span {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .section {
+      padding: 35px 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+      font-size: 21px;
+      margin: 0;
+    }
+
+    .section-heading a {
+      color: #1d3557;
+      font-size: 14px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+        .search-box input {
+      font-family: inherit;
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #1d3557;
+    }
+
+        .search-box button {
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      padding: 0 20px;
+      background: #1d3557;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .listing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .listing {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .listing h3 {
+      margin: 0 0 12px;
+      color: #1d3557;
+      font-size: 18px;
+    }
+
+    .listing p {
+      margin: 8px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+      overflow-wrap: anywhere;
+    }
+
+    .listing .direction {
+      display: inline-block;
+      background: #eaf0f7;
+      color: #1d3557;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+        .contact {
+  display: inline-block;
+  margin-top: 12px;
+  margin-right: 10px;
+  margin-bottom: 4px;
+  padding: 10px 15px;
+  background: #1d3557;
+  color: white;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+    .empty-message {
+      background: white;
+      border-radius: 10px;
+      padding: 30px 15px;
+      text-align: center;
+      color: #777;
+      grid-column: 1 / -1;
+    }
+
+    footer {
+      background: #222;
+      color: #ccc;
+      padding: 25px 20px;
+      text-align: center;
+      font-size: 13px;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 15px;
+      }
+
+      .navbar {
+        min-height: 62px;
+      }
+
+      .logo {
+        font-size: 18px;
+      }
+
+            .nav-links {
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .nav-links a {
+        padding: 10px 6px;
+      }
+
+      .nav-links .post-button {
+        padding: 10px 12px;
+      }
+
+      .post-button {
+        padding: 9px 11px;
+      }
+
+      .hero {
+        padding: 45px 15px;
+      }
+
+      .hero h1 {
+        font-size: 25px;
+      }
+
+      .routes {
+        gap: 10px;
+      }
+
+      .route-card {
+        padding: 17px 8px;
+      }
+
+      .route-card strong {
+        font-size: 14px;
+      }
+
+      .route-card span {
+        font-size: 11px;
+      }
+
+      .listing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-heading h2 {
+        font-size: 18px;
+      }
+    }
+
+
+    /* สีและหน้าตาแบบเว็บเก่า */
+    .hero {
+      background: linear-gradient(135deg, #173b70, #2878a8);
+    }
+
+    .logo {
+      color: #173b70;
+    }
+
+    .post-button,
+    .search-box button {
+      background: #176b9a;
+    }
+
+    .route-card.active {
+      border-color: #2878a8;
+      background: #eef8fc;
+    }
+
+    .search-box input:focus {
+      border-color: #2878a8;
+    }
+
+    .section-heading a {
+      color: #176b9a;
+    }
+
+    .listing h3 {
+      color: #172033;
+    }
+
+    .listing .direction {
+      background: #eef8fc;
+      color: #17658e;
+    }
+
+    .contact {
+      background: #172033;
+    }
+
+    .contact.view-detail {
+      background: #eef1f6;
+      color: #172033;
+    }
+
+        .listing p {
+      white-space: pre-line;
+    }
+
+  
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .filter-row select {
+      font-family: inherit;
+      width: 100%;
+      padding: 13px 42px 13px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      background-color: white;
+      color: #172033;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23176b9a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+    }
+
+    .filter-row select:focus {
+      outline: none;
+      border-color: #2878a8;
+    }
+
+    @media (max-width: 600px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+    .listing {
+      position: relative;
+    }
+
+    .listing h3 {
+      padding-right: 52px;
+    }
+
+    .detail-icon {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef1f6;
+      color: #172033;
+      border-radius: 50%;
+    }
+
+    .detail-icon:hover {
+      background: #dde3ee;
+    }
+
+    .contact.profile-link {
+      background: #eef1f6;
+      color: #172033;
+    }
+  
+    
+  
+    .date-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .date-row input[type="date"] {
+      font-family: inherit;
+      padding: 11px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+      color: #172033;
+    }
+
+    .date-row input[type="date"]:focus {
+      outline: none;
+      border-color: #2878a8;
+    }
+
+    .date-row button {
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      background: #eef1f6;
+      color: #172033;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  
+        .notice {
+      margin: 10px 0 20px;
+      padding: 14px 16px;
+      background: #eef8fc;
+      border: 1px solid #cfe6f1;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #3d4a5c;
+    }
+    .notice a {
+      color: #176b9a;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  </style>
+
+
+
+
 </head>
+
 <body>
-<div class="container">
+
   <header>
-    <h1>✈️ Thai ↔ Egypt Luggage</h1>
-    <p>ค้นหาน้ำหนักกระเป๋าไทย-อียิปต์</p>
+    <div class="container navbar">
+      <a href="index.html" class="logo">ThaiEgyptLuggage</a>
+
+      <nav class="nav-links">
+                <a href="post-listing.html" class="post-button">+ ลงประกาศ</a>
+      </nav>
+    </div>
   </header>
 
-  <section class="search-box">
-    <label>เส้นทาง</label>
-    <div class="routes">
-      <button class="route active" data-route="TH-EG">ไทย → อียิปต์</button>
-      <button class="route" data-route="EG-TH">อียิปต์ → ไทย</button>
-    </div>
+  <section class="hero">
+    <h1>ThaiEgyptLuggage</h1>
+    <p>
+      ตลาดประกาศสำหรับคนไทยและคนไทยในอียิปต์<br>
+            ค้นหาพื้นที่กระเป๋าระหว่างประเทศไทยและอียิปต์
+    </p>
+  </section>
 
-        <div class="fields">
-          <div>
-            <label for="from">ออกจาก</label>
-            <select id="from"></select>
-          </div>
-          <div>
-            <label for="to">ไปยัง</label>
-            <select id="to"></select>
-          </div>
-          <div>
-            <label>ช่วงเวลาเดินทาง</label>
-            <div class="date-range">
-              <div class="dbox">
-                <span id="dateFromText" class="dtext placeholder">วว/ดด/ปปปป</span>
-                <input type="date" id="dateFrom" aria-label="ตั้งแต่วันที่">
-              </div>
-              <span>–</span>
-              <div class="dbox">
-                <span id="dateToText" class="dtext placeholder">วว/ดด/ปปปป</span>
-                <input type="date" id="dateTo" aria-label="ถึงวันที่">
-              </div>
-            </div>
-          </div>
+  <main class="container">
+
+    <section class="route-section">
+      <div class="routes">
+        <div class="route-card" id="thToEg">
+          <strong>ไทย → อียิปต์</strong>
+          <span>กรุงเทพฯ → ไคโร</span>
         </div>
 
-<div style="margin-top:12px">
-  <label for="q">ค้นหาชื่อผู้เดินทาง</label>
-  <input type="search" id="q" placeholder="พิมพ์ชื่อผู้เดินทาง" autocomplete="off">
-</div>
+        <div class="route-card" id="egToTh">
+          <strong>อียิปต์ → ไทย</strong>
+          <span>ไคโร → กรุงเทพฯ</span>
+        </div>
+      </div>
+    </section>
 
-    <div class="fields" style="margin-top:12px">
-      
-      <div>
-        <label for="poster">ประเภทผู้โพสต์</label>
-        <select id="poster">
-          <option value="all">ทั้งหมด</option>
+    <section class="section">
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="ค้นหาประกาศ เช่น พื้นที่กระเป๋า กรุงเทพฯ..."
+        >
+                <button id="searchButton">ค้นหา</button>
+      </div>
+
+      <div class="filter-row">
+        <select id="posterFilter">
+          <option value="">ทุกประเภทผู้โพสต์</option>
           <option value="traveler">ผู้เดินทางเอง</option>
           <option value="agent">ผ่านตัวแทน</option>
           <option value="unknown">ไม่ระบุ</option>
         </select>
-      </div>
 
-      <div>
-        <label for="sort">เรียงตาม</label>
-        <select id="sort">
-          <option value="date">วันที่ใกล้ที่สุด</option>
-          <option value="priceKg">ราคาต่อกิโล (ต่ำสุด)</option>
-          <option value="priceBag">ราคาต่อใบ (ต่ำสุด)</option>
+        <select id="sortFilter">
+          <option value="date">เรียงตาม: วันที่ใกล้ที่สุด</option>
+          <option value="price_kg">เรียงตาม: ราคาต่อกิโล (ต่ำสุด)</option>
+                    <option value="price_bag">เรียงตาม: ราคาต่อใบ (ต่ำสุด)</option>
         </select>
       </div>
-    </div>
 
-    <div class="actions">
-      <button class="primary" onclick="searchListings()">🔍 ค้นหา</button>
-      <button class="secondary" onclick="resetSearch()">ล้าง</button>
-    </div>
-  </section>
+      <div class="date-row">
+        <label for="dateFrom">เดินทางตั้งแต่</label>
+        <input type="date" id="dateFrom">
+        <label for="dateTo">ถึง</label>
+        <input type="date" id="dateTo">
+        <button type="button" id="clearDates">ล้างวันที่</button>
+      </div>
+    </section>
 
-  <div class="summary" id="summary"></div>
-  <div class="results" id="results"></div>
+    <section class="section">
+      <div class="section-heading">
+        <h2 id="listingHeading">ประกาศล่าสุด</h2>
+      </div>
+<p id="resultCount" style="margin:0 0 12px;font-size:14px;color:#666;"></p>
+      <div class="listing-grid" id="listingContainer">
+        <div class="empty-message">กำลังโหลดประกาศ...</div>
+      </div>
+    </section>
 
-    <div class="notice">
+    <section class="section">
+      <!-- ซ่อนหมวดอื่นไว้ก่อน (ลบเครื่องหมายคอมเมนต์ 2 จุดเมื่อพร้อมเปิดใช้)
+      <div class="section-heading">
+        <h2>บริการของเรา</h2>
+      </div>
+
+      <div class="listing-grid">
+        <a class="listing" href="listings.html?category=luggage">
+          <h3>🧳 พื้นที่กระเป๋า</h3>
+          <p>ค้นหาพื้นที่กระเป๋าระหว่างไทยและอียิปต์</p>
+        </a>
+
+        <a class="listing" href="listings.html?category=buying-service">
+          <h3>🛍️ ฝากซื้อสินค้า</h3>
+          <p>ค้นหาบริการรับฝากซื้อสินค้าจากอีกประเทศ</p>
+        </a>
+
+        <a class="listing" href="listings.html?category=marketplace">
+          <h3>🛒 ซื้อขายสินค้า</h3>
+          <p>ประกาศซื้อขายสินค้าระหว่างชุมชน</p>
+        </a>
+
+        <a class="listing" href="listings.html?category=shipping">
+          <h3>📦 ขนส่งพัสดุ</h3>
+          <p>ค้นหาบริการขนส่งพัสดุ</p>
+        </a>
+
+        <a class="listing" href="listings.html?category=services">
+          <h3>🤝 บริการต่าง ๆ</h3>
+          <p>ค้นหาบริการอื่น ๆ จากผู้ประกาศ</p>
+        </a>
+
+        <a class="listing" href="listings.html?category=announcements">
+          <h3>📢 ประกาศทั่วไป</h3>
+          <p>ติดตามข่าวสารและประกาศจากชุมชน</p>
+        </a>
+      </div>
+      -->
+    </section>
+
+      <div class="notice">
       ⚠️ <b>ข้อควรระวัง</b><br>
       • เว็บนี้เป็นเพียงที่รวบรวมข้อมูล ไม่ได้เป็นคู่สัญญา และไม่รับประกันผู้เดินทางหรือราคา<br>
       • ตรวจสิ่งของทุกชิ้นด้วยตนเองก่อนฝาก ห้ามฝากของที่ไม่ทราบว่าคืออะไร ผู้เดินทางต้องรับผิดชอบตามกฎหมายที่สนามบิน<br>
       • ตรวจกฎของสายการบินและกฎศุลกากรของประเทศต้นทาง/ปลายทางด้วยตนเอง<br>
-      • กด "แชท" หรือ "โปรไฟล์" ระบบจะคัดลอกข้อความสอบถามให้อัตโนมัติ<br>      
+      • กด "แชท" หรือ "โปรไฟล์" ระบบจะคัดลอกข้อความสอบถามให้อัตโนมัติ<br>
       • ตกลงราคาและเงื่อนไขกับผู้เดินทางโดยตรง ระวังมิจฉาชีพ ไม่ควรโอนเงินล่วงหน้าทั้งหมด<br><br>
-      📊 เว็บนี้เก็บสถิติการเข้าชมแบบไม่ระบุตัวตน ไม่ใช้คุกกี้<br>
-      🗓️ ข้อมูลอัปเดตล่าสุด: 22 พ.ย. 2569<br>
-      📩 แจ้งลบ/แก้ไขข้อมูลหรือรายงานปัญหา: <a href="mailto:imdaneeyal@gmail.com"><b>imdaneeyal@gmail.com</b></a>
+      📩 แจ้งลบ/แก้ไขข้อมูลหรือรายงานปัญหา:
+      <a href="mailto:imdaneeyal@gmail.com">imdaneeyal@gmail.com</a>
     </div>
-</div>
 
-<script>
-const listings = [
- 
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-20",
-  name:"Haleemoh Jaweesa",  kg:18,  bags:null,  pricePerKg:null,  pricePerBag:"5xxx",  currency:"THB",
-  poster:null,
-  deadline:"2026-11-10",  dropoff:null,  pickup:null,
-  note:"เหมาหมด 4,300",
-  profile:"https://www.facebook.com/profile.php?id=100005994375543",
-  contact:"https://m.me/100005994375543"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-18",
-  name:"Aleemah Chelaeh",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:"traveler",
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"3 กิโลขึ้นไป ราคาพิเศษ 🌷",
-  profile:"https://www.facebook.com/profile.php?id=100016975562741",
-  contact:"https://m.me/100016975562741"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-29",
-  name:"Neeai Noor",  kg:null,  bags:null,  pricePerKg:null,  pricePerBag:5600,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100035804531950",
-  contact:"https://m.me/100035804531950"},
- 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-19",
-  name:"Abdul-aziz Yusoh", kg:null, bags:null, pricePerKg:280, pricePerBag:null, currency:"THB",
-  poster:"traveler",
-  deadline:"2026-11-12", dropoff:null, pickup:null,
-  note:"หลายกิโลลดให้☺️",
-  profile:"https://www.facebook.com/profile.php?id=100013602605270",
-  contact:"https://m.me/100013602605270"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-25",
-  name:"Nurhawa Naesae",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:"traveler",
-  deadline:null,  dropoff:null,  pickup:"ซาแบะ",
-  note:"ยกใบราคาพิเศษ,5 โลขึ้นไป ราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100009765559298",
-  contact:"https://m.me/100009765559298"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-14",
-  name:"Semangat Bagi Ku",  kg:null,  bags:null,  pricePerKg:null,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"สนใจทักมาสอบถามได้น่าาา",
-  profile:"https://www.facebook.com/profile.php?id=61555703534289",
-  contact:"https://m.me/61555703534289"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-28",
-  name:"Noar Pongkave",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:"traveler",
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100021821711234",
-  contact:"https://m.me/100021821711234"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-18",
-  name:"SurHan Bin Ibrahim",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"3 โลขึ้นไปราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100051780940661",
-  contact:"https://m.me/100051780940661"},
- 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-30",
-  name:"Asef Cikteh", kg:null, bags:null, pricePerKg:null, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:null, pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100006227262517",
-  contact:"https://m.me/100006227262517"},
- 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-30",
-  name:"Aswin Arong", kg:14, bags:null, pricePerKg:null, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:null, pickup:null,
-  note:"เหลือน้อยแล้ว",
-  profile:"https://www.facebook.com/profile.php?id=100003922008534",
-  contact:"https://m.me/100003922008534"},
- 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-30",
-  name:"Istigh Far", kg:null, bags:null, pricePerKg:300, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:"ยกใบราคาพิเศษ✨",
-  profile:"https://www.facebook.com/profile.php?id=100045391410332",
-  contact:"https://m.me/100045391410332"},
- 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-28",
-  name:"Tsuaibah Salaeh", kg:null, bags:null, pricePerKg:280, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:"ไม่รับ: ของผิดกฎหมาย",
-  profile:"https://www.facebook.com/profile.php?id=100008077396729",
-  contact:"https://m.me/100008077396729"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-25",
-  name:"Anwa Lodeng",  kg:null,  bags:null,  pricePerKg:null,  pricePerBag:5000,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100060276497121",
-  contact:"https://m.me/100060276497121"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-20",
-  name:"Budak Haleh",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100011136646050",
-  contact:"https://m.me/100011136646050"},
- 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-25",
-  name:"Wafah Yeekaseng",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"5 โลขึ้นไป ราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100011115399083",
-  contact:"https://m.me/100011115399083"},
- 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-20",
-  name:"Aiinee Jaweesa", kg:null, bags:null, pricePerKg:290, pricePerBag:5500, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:null, pickup:null,
-  note:"ส่งสนามบินได้",
-  post:null,
-  profile:"https://www.facebook.com/profile.php?id=100024423797139",
-  contact:"https://m.me/100024423797139"},
+  </main>
 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-22",
-  name:"Mar Ha", kg:null, bags:null, pricePerKg:null, pricePerBag:5000, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:"ยกใบสุดท้าย🔥",
-  profile:"https://www.facebook.com/profile.php?id=100010146403757",
-  contact:"https://m.me/100010146403757"},
+  <footer>
+    ThaiEgyptLuggage Marketplace<br>
+    ตลาดประกาศระหว่างประเทศไทยและประเทศอียิปต์
+  </footer>
 
-{  route:"EG-TH",  from:"Cairo",  to:"Bangkok",  date:"2026-12-01",
-  name:"Laut Agama",  kg:null,  bags:null,  pricePerKg:160,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบ พิเศษ❗️",
-  profile:"https://www.facebook.com/profile.php?id=100048883580153",
-  contact:"https://m.me/100048883580153"},
-  
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-20",
-  name:"Wanita Biasa",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100036192773479",
-  contact:"https://m.me/100036192773479"},
+  <script>
+    const listingContainer =
+      document.getElementById("listingContainer");
 
-{  route:"EG-TH",  from:"Cairo",  to:"Bangkok",  date:"2026-12-02",
-  name:"Suriana Abdullah",  kg:null,  bags:null,  pricePerKg:160,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100041769095031",
-  contact:"https://m.me/100041769095031"},
+    const searchInput =
+      document.getElementById("searchInput");
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Kacae Hija",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ส่งโกบัสได้น่ะครับ",
-  profile:"https://www.facebook.com/profile.php?id=61588515683088",
-  contact:"https://m.me/61588515683088"},
+    const listingHeading =
+      document.getElementById("listingHeading");
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Tusu Tawa",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ส่งโกบัสได้น่ะครับ",
-  profile:"https://www.facebook.com/profile.php?id=61583030075967",
-  contact:"https://m.me/61583030075967"},
+    const posterFilter = document.getElementById("posterFilter");
+        const sortFilter = document.getElementById("sortFilter");
+    const dateFrom = document.getElementById("dateFrom");
+    const dateTo = document.getElementById("dateTo");
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-26",
-  name:"Thanit Thanamat",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100052981404245",
-  contact:"https://m.me/100052981404245"},
+    let allListings = [];
+    let selectedDirection = "";
 
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-11-22",
-  name:"Nurlee Ta-adam", kg:null, bags:null, pricePerKg:null, pricePerBag:5000, currency:"THB",
-  poster:"traveler",
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100002546287570",
-  contact:"https://m.me/100002546287570"},
-  
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-01",
-  name:"Bilgees Yutika",  kg:10,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:"กรุงเทพฯ",  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100022657813585",
-  contact:"https://m.me/100022657813585"},
+    async function loadListings() {
+      const { data, error } = await supabaseClient
+        .from("listings")
+                .select(`
+          id,
+          title,
+          direction,
+          origin,
+          destination,
+          travel_date,
+          capacity_kg,
+          price_per_kg,
+          price_per_bag,
+          poster_type,
+          dropoff_point,
+          pickup_point,
+          source_url,
+          currency,
+          description,
+          contact_url
+        `)
+                .eq("status", "approved")
+        .eq("category", "luggage")
+        .gt("travel_date", new Date().toISOString().slice(0, 10))
+        .order("travel_date", { ascending: true });
+      if (error) {
+        listingContainer.innerHTML = "";
+        const message = document.createElement("div");
+        message.className = "empty-message";
+        message.textContent =
+          "โหลดประกาศไม่สำเร็จ: " + error.message;
+        listingContainer.appendChild(message);
+        return;
+      }
 
-  {  route:"EG-TH",  from:"Cairo",  to:"Bangkok",  date:"2026-12-03",
-  name:"Ana Azhari",  kg:null,  bags:null,  pricePerKg:180,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ไม่รับ: ของผิดกฎหมาย, ของเสียภาษี",
-  profile:"https://www.facebook.com/profile.php?id=61596183548915",
-  contact:"https://m.me/61596183548915"},
+      allListings = data || [];
+      renderListings();
+    }
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-19",
-  name:"Ramzee Kuna",  kg:null,  bags:null,  pricePerKg:260,  pricePerBag:null,  currency:"THB",
-  poster:"traveler",
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ไม่รับ: ของเสียภาษี",
-  profile:"https://www.facebook.com/profile.php?id=100023083490379",
-  contact:"https://m.me/100023083490379"},
+    function renderListings() {
+      const keyword = searchInput.value.trim().toLowerCase();
 
-{  route:"EG-TH",  from:"Cairo",  to:"Bangkok",  date:"2026-12-03",
-  name:"Mn Sky",  kg:null,  bags:null,  pricePerKg:190,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ไม่รับ: ของผิดกฎหมาย, ของเสี่ยงภาษี",
-  profile:"https://www.facebook.com/profile.php?id=61586707871203",
-  contact:"https://m.me/61586707871203"},
+      let results = allListings.filter(item => {
+        const matchesDirection =
+          !selectedDirection ||
+          item.direction === selectedDirection;
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-20",
-  name:"Allahhu Somad",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=61593241283305",
-  contact:"https://m.me/61593241283305"},
+        const searchableText = [
+          item.title,
+          item.origin,
+          item.destination,
+          item.description
+        ].concat([item.dropoff_point, item.pickup_point]).join(" ").toLowerCase();
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-02",
-  name:"Amirah Nurah",  kg:null,  bags:null,  pricePerKg:290,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ว่างไม่มาก",
-  profile:"https://www.facebook.com/profile.php?id=100028254245503",
-  contact:"https://m.me/100028254245503"},
+        const matchesKeyword =
+          !keyword || searchableText.includes(keyword);
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-15",
-  name:"Nad Wa",  kg:null,  bags:null,  pricePerKg:null,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"แยก/ยกใบ ราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100002854776243",
-  contact:"https://m.me/100002854776243"},
+                const selectedPoster = posterFilter.value;
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-25",
-  name:"Cik Man",  kg:null,  bags:null,  pricePerKg:230,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=61578129947076",
-  contact:"https://m.me/61578129947076"},
+        const matchesPoster =
+          !selectedPoster ||
+          (selectedPoster === "unknown"
+            ? !item.poster_type
+            : item.poster_type === selectedPoster);
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-02",
-  name:"Abu Ahmad",  kg:null,  bags:null,  pricePerKg:260,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:"2026-11-27",  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=61590598292579",
-  contact:"https://m.me/61590598292579"},
+                let matchesDate = true;
+        if (dateFrom.value || dateTo.value) {
+          const a = dateFrom.value || dateTo.value;
+          const b = dateTo.value || dateFrom.value;
+          const start = a <= b ? a : b;
+          const end = a <= b ? b : a;
+          matchesDate = item.travel_date >= start && item.travel_date <= end;
+        }
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-15",
-  name:"Tusu Tawa",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=61583030075967",
-  contact:"https://m.me/61583030075967"},
+        return matchesDirection && matchesKeyword && matchesPoster && matchesDate;
+      });
 
-{  route:"EG-TH",  from:"Cairo",  to:"Bangkok",  date:"2026-11-21",
-  name:"Nureehan Dama",  kg:null,  bags:null,  pricePerKg:160,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:"2026-11-17",  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100006454734972",
-  contact:"https://m.me/100006454734972"},
+      const priceField =
+        sortFilter.value === "price_kg" ? "price_per_kg" :
+        sortFilter.value === "price_bag" ? "price_per_bag" : null;
 
-  {  route:"EG-TH",  from:"Cairo",  to:"Bangkok",  date:"2026-12-05",
-  name:"Nasriin Chewae",  kg:null,  bags:null,  pricePerKg:180,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100018159038051",
-  contact:"https://m.me/100018159038051"},
+      results.sort((a, b) => {
+        if (priceField) {
+          const aMissing = a[priceField] == null;
+          const bMissing = b[priceField] == null;
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Nurul Najdan",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=61565282697858",
-  contact:"https://m.me/61565282697858"},
+          if (aMissing && !bMissing) return 1;
+          if (!aMissing && bMissing) return -1;
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-15",
-  name:"Sofia Jehwae",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100016016225326",
-  contact:"https://m.me/100016016225326"},
+          if (!aMissing && !bMissing && a[priceField] !== b[priceField]) {
+            return a[priceField] - b[priceField];
+          }
+        }
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-15",
-  name:"Kacae Hija",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"โกบัสได้น่ะครับ",
-  profile:"https://www.facebook.com/profile.php?id=61588515683088",
-  contact:"https://m.me/61588515683088"},
+        return a.travel_date.localeCompare(b.travel_date);
+      });
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Wafah Yeekaseng",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100011115399083",
-  contact:"https://m.me/100011115399083"},
+document.getElementById("resultCount").textContent =
+  "พบ " + results.length.toLocaleString("th-TH") + " รายการ";
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-11-30",
-  name:"R-Dhon",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:"2026-11-26",  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100010324594610",
-  contact:"https://m.me/100010324594610"},
+      listingContainer.innerHTML = "";
 
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-08",
-  name:"Asmah Wanung",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:"กรุงเทพฯ",  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100006032534659",
-  contact:"https://m.me/100006032534659"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Nasriin Chewae",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100018159038051",
-  contact:"https://m.me/100018159038051"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-08",
-  name:"Tsuaibah Salaeh",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100008077396729",
-  contact:"https://m.me/100008077396729"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-08",
-  name:"Pohong Gelea",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100070173506024",
-  contact:"https://m.me/100070173506024"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-05",
-  name:"نور فاطن",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100028994460952",
-  contact:"https://m.me/100028994460952"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Kholidee Soma",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=61572298840575",
-  contact:"https://m.me/61572298840575"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-05",
-  name:"Cinta Illahi",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:"กรุงเทพฯ",  pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100093112961264",
-  contact:"https://m.me/100093112961264"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-01",
-  name:"Hadee Muhammadsaman",  kg:null,  bags:null,  pricePerKg:280,  pricePerBag:null,  currency:"THB",
-  poster:"traveler",
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"มีจำนวนจำกัด",
-  profile:"https://www.facebook.com/profile.php?id=100003527650879",
-  contact:"https://m.me/100003527650879"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-07",
-  name:"Kameelah Kuna",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100041617248842",
-  contact:"https://m.me/100041617248842"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-07",
-  name:"Assobru Succesful",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100002115139862",
-  contact:"https://m.me/100002115139862"},
-
-{ route:"EG-TH", from:"Cairo", to:"Bangkok", date:"2026-11-25",
-  name:"บันทึก การเดินทาง", kg:null, bags:null, pricePerKg:180, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:null, pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100090227574594",
-  contact:"https://m.me/100090227574594"},
-
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-12-01",
-  name:"Wanchai Adam", kg:null, bags:null, pricePerKg:300, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100038493256036",
-  contact:"https://m.me/100038493256036"},
-
-{ route:"EG-TH", from:"Cairo", to:"Bangkok", date:"2026-11-29",
-  name:"Asmah Wanung", kg:null, bags:null, pricePerKg:170, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"ดัรรอสะ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100006032534659",
-  contact:"https://m.me/100006032534659"},
-
-{ route:"EG-TH", from:"Cairo", to:"Bangkok", date:"2026-11-29",
-  name:"นูรีซัน หัดขะเร็ม", kg:69, bags:3, pricePerKg:170, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"ดัรรอสะ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100028111323343",
-  contact:"https://m.me/100028111323343"},
-
-{ route:"EG-TH", from:"Cairo", to:"Bangkok", date:"2026-11-29",
-  name:"Natwa Lohpueng", kg:null, bags:null, pricePerKg:170, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"ดัรรอสะ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100015751538385",
-  contact:"https://m.me/100015751538385"},
-
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-12-05",
-  name:"Afnee Beraheng", kg:null, bags:null, pricePerKg:300, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100009155726407",
-  contact:"https://m.me/100009155726407"},
-
-{ route:"TH-EG", from:"Bangkok", to:"Cairo", date:"2026-12-05",
-  name:"Husainah Sangman", kg:null, bags:null, pricePerKg:300, pricePerBag:null, currency:"THB",
-  poster:null,
-  deadline:null, dropoff:"กรุงเทพฯ", pickup:null,
-  note:null,
-  profile:"https://www.facebook.com/profile.php?id=100014453022276",
-  contact:"https://m.me/100014453022276"},
-
-{  route:"TH-EG",  from:"Bangkok",  to:"Cairo",  date:"2026-12-10",
-  name:"Tenang Dalam Takdir",  kg:null,  bags:null,  pricePerKg:300,  pricePerBag:null,  currency:"THB",
-  poster:null,
-  deadline:null,  dropoff:null,  pickup:null,
-  note:"ยกใบราคาพิเศษ",
-  profile:"https://www.facebook.com/profile.php?id=100036192773479",
-  contact:"https://m.me/100036192773479"},
-
-];
-
-
-let currentRoute = "TH-EG";
-
-const cities = {
-  "TH-EG": ["Bangkok", "Cairo"],
-  "EG-TH": ["Cairo", "Bangkok"]
-};
-
-const cityTH = { Bangkok: "กรุงเทพฯ", Cairo: "ไคโร" };
-
-function setupRoute(route) {
-  currentRoute = route;
-  document.querySelectorAll(".route").forEach(b => b.classList.toggle("active", b.dataset.route === route));
-  const [fromDefault,toDefault] = route === "TH-EG" ? ["Bangkok","Cairo"] : ["Cairo","Bangkok"];
-  const from = document.getElementById("from"), to = document.getElementById("to");
-  const opts = cities[route];
-  from.innerHTML = `<option value="${opts[0]}">${cityTH[opts[0]]}</option>`;
-  to.innerHTML = `<option value="${opts[1]}">${cityTH[opts[1]]}</option>`;
-  from.value = fromDefault; to.value = toDefault;
-  searchListings();
+      if (results.length === 0) {
+  const message = document.createElement("div");
+  message.className = "empty-message";
+    message.textContent = (keyword || selectedDirection || posterFilter.value || dateFrom.value || dateTo.value)
+    ? "ไม่พบประกาศที่ตรงกับการค้นหา"
+    : "ยังไม่มีประกาศในขณะนี้";
+  listingContainer.appendChild(message);
+  return;
 }
 
-document.querySelectorAll(".route").forEach(b => b.addEventListener("click", () => setupRoute(b.dataset.route)));
+      results.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "listing";
 
-function formatDate(d) {
-  return new Date(d+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
-}
+        const title = document.createElement("h3");
+        title.textContent = item.title || "ไม่มีหัวข้อ";
 
-const TIMEZONES = {
-  "TH-EG": "Asia/Bangkok",   // ต้นทางไทย
-  "EG-TH": "Africa/Cairo"    // ต้นทางอียิปต์
-};
+      
 
-function getTodayStr(route) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIMEZONES[route],
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-}
+                let travelerBadge = null;
+        if (item.poster_type === "traveler") {
+          travelerBadge = document.createElement("span");
+          travelerBadge.className = "direction traveler-badge";
+          travelerBadge.textContent = "ผู้เดินทาง";
+        }
 
-function limitDateInputs() {
-  const min = getTodayStr("TH-EG");
-  ["dateFrom","dateTo"].forEach(id => document.getElementById(id).min = min);
-}
+        const route = document.createElement("p");
+        route.textContent =
+          `เส้นทาง: ${item.origin || "-"} → ${item.destination || "-"}`;
 
-function ymd(d) {
-  const p = n => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-}
+        const date = document.createElement("p");
+        const travelDate = new Date(item.travel_date + "T00:00:00");
 
+        const formattedDate = new Intl.DateTimeFormat("th-TH-u-ca-buddhist", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(travelDate);
 
-const DEV_MODE = new URLSearchParams(location.search).has("dev");
+        date.textContent = "วันเดินทาง: " + formattedDate;
 
-const POSTER_LABEL = {
-  traveler: "✈️ ผู้เดินทางเอง",
-  agent: "🔁 ผ่านตัวแทน",
-  unknown: "❔ ไม่ระบุ",
-};
+                const infoLines = [];
 
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+                if (item.poster_type === "agent") {
+          infoLines.push("ประเภทผู้โพสต์: ผ่านตัวแทน");
+        }
 
-function parsePrice(v) {
-  if (typeof v === "number") return v;
-  if (typeof v !== "string") return null;
-  const n = parseInt(v.replace(/,/g, "").replace(/x/gi, "0"), 10);
-  return Number.isNaN(n) ? null : n;
-}
+        if (item.dropoff_point) {
+          infoLines.push("จุดฝาก: " + item.dropoff_point);
+        }
 
-function showPrice(v) {
-  if (v == null) return null;
-  if (typeof v === "number") return v.toLocaleString();
-  return /x/i.test(v) ? `ประมาณ ${v}` : (parsePrice(v) ?? v).toLocaleString();
-}
+        if (item.pickup_point) {
+          infoLines.push("จุดรับสินค้า: " + item.pickup_point);
+        }
 
-const BAG_PRICE_WARN = 1000;
+        const infoElements = infoLines.map(function (text) {
+          const line = document.createElement("p");
+          line.textContent = text;
+          return line;
+        });
 
-function isLowBagPrice(v) {
-  const n = parsePrice(v);
-  return n != null && n < BAG_PRICE_WARN;
-}
+        let capacity = null;
+        if (item.capacity_kg != null) {
+          capacity = document.createElement("p");
+          capacity.textContent = "พื้นที่: " + item.capacity_kg + " กก.";
+        }
 
-(function validate() {
-  const seen = new Map();
-  listings.forEach((x, i) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date || "")) console.warn("วันที่ผิด", i, x.name);
-    if (!["TH-EG","EG-TH"].includes(x.route)) console.warn("route ผิด", i, x.name);
-    if (isLowBagPrice(x.pricePerBag)) console.warn("ราคาต่อใบต่ำผิดปกติ", x.name, x.pricePerBag);
-    const kg = parsePrice(x.pricePerKg);
-if (kg != null && (kg < 100 || kg > 500)) console.warn("ราคาต่อกิโลผิดปกติ", x.name, x.pricePerKg);
-    const key = [x.profile, x.route, x.date].join("|");
-    if (seen.has(key)) console.warn("ซ้ำ", x.name, x.date);
-    seen.set(key, i);
-  });
-})();
+        const priceParts = [];
+        const currencyText = item.currency || "";
 
-function searchListings() {
-  const from = document.getElementById("from").value;
-  const to = document.getElementById("to").value;
-  const sort = document.getElementById("sort").value;
-  const poster = document.getElementById("poster").value;
+        if (item.price_per_kg != null) {
+          priceParts.push(
+            Number(item.price_per_kg).toLocaleString("en-US") +
+            " " + currencyText + " / กก."
+          );
+        }
 
-const today = getTodayStr(currentRoute);
-  let data = listings.filter(x =>
-  (DEV_MODE || !x.hidden) &&
-  x.route === currentRoute &&
-  x.from === from &&
-  x.to === to &&
-  x.date > today &&
-  (x.deadline == null || x.deadline >= today)
-);
-const dFrom = document.getElementById("dateFrom").value;
-const dTo   = document.getElementById("dateTo").value;
-if (dFrom || dTo) {
-  const a = dFrom || dTo;   // ใส่ช่องเดียว = วันเดียว
-  const b = dTo || dFrom;
-  const [s, e] = a <= b ? [a, b] : [b, a];
-  data = data.filter(x => x.date >= s && x.date <= e);
-}
-if (poster === "unknown") {
-  data = data.filter(x => x.poster == null);
-} else if (poster !== "all") {
-  data = data.filter(x => x.poster === poster);
-}
-    const q = document.getElementById("q").value.trim().toLowerCase();
-if (q) {
-  data = data.filter(x => x.name.toLowerCase().includes(q));
-}
+        if (item.price_per_bag != null) {
+          priceParts.push(
+            Number(item.price_per_bag).toLocaleString("en-US") +
+            " " + currencyText + " / ใบ"
+          );
+        }
 
-    const byDate = (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
+        let price = null;
+        if (priceParts.length) {
+          price = document.createElement("p");
+          price.textContent = "ราคา: " + priceParts.join(" หรือ ");
+        }
 
+        let description = null;
+        const descriptionText = (item.description || "").trim();
+        if (descriptionText) {
+          description = document.createElement("p");
+          description.textContent = "รายละเอียด: " + descriptionText;
+        }
 
-  // เทียบตัวเลข โดยรายการที่ไม่มีราคาไปอยู่ท้าย
-  const cmpNum = (x, y) => {
-    if (x == null && y == null) return 0;
-    if (x == null) return 1;
-    if (y == null) return -1;
-    return x - y;
-  };
+                const detail = document.createElement("a");
+        detail.className = "detail-icon";
+        detail.href = `listing-detail.html?id=${encodeURIComponent(item.id)}`;
+        detail.setAttribute("aria-label", "ดูรายละเอียด");
+        detail.title = "ดูรายละเอียด";
+        detail.innerHTML =
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" ' +
+          'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ' +
+          'stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
+        card.append(
+          ...[title, travelerBadge, route, date, ...infoElements, capacity, price, description, detail]
+                      .filter(Boolean)
+        );
 
-  if (sort === "date") {
-    data.sort(byDate);
-  } else if (sort === "priceKg") {
-  data.sort((a, b) => cmpNum(parsePrice(a.pricePerKg), parsePrice(b.pricePerKg)) || byDate(a, b));
-  } else if (sort === "priceBag") {
-    data.sort((a, b) =>
-    cmpNum(parsePrice(a.pricePerBag), parsePrice(b.pricePerBag)) || byDate(a, b));
-  }
+        if (item.contact_url) {
+          try {
+            const url = new URL(item.contact_url);
 
-  document.getElementById("summary").textContent =
-`พบ ${data.length} รายการ — ${cityTH[from]} → ${cityTH[to]}`;
-  const results = document.getElementById("results");
-  if (!data.length) {
-    results.innerHTML = `<div class="empty">ยังไม่พบรายการที่ตรงกับการค้นหา<br><br>ลองเปลี่ยนวันที่ หรือเมือง</div>`;
-    return;
-  }
+            if (url.protocol === "https:" || url.protocol === "http:") {
+              const contact = document.createElement("a");
+              contact.className = "contact";
+              contact.href = url.href;
+              contact.target = "_blank";
+              contact.rel = "noopener noreferrer";
+                            contact.textContent = "แชท";
+              contact.addEventListener("click", function () {
+                copyInquiry(item);
+              });
+              card.appendChild(contact);
+            }
+          } catch (e) {
+            // ไม่แสดงลิงก์ที่ไม่ถูกต้อง
+          }
+        }
 
-  results.innerHTML = data.map(x => `
-  <article class="card">
-    <div class="card-top">
-      <div>
-        <div class="title" dir="ltr">👤 <span class="name" dir="auto">${esc(x.name)}</span></div>
-        ${x.poster && POSTER_LABEL[x.poster] ? `<span class="badge ${esc(x.poster)}">${POSTER_LABEL[x.poster]}</span>` : ""}        
-        <div class="meta">
-        ✈️ ${cityTH[x.from]} → ${cityTH[x.to]}<br>
-        🗓️ ${formatDate(x.date)}
-        ${x.deadline != null ? `<br>⌛ ส่งของภายใน ${formatDate(x.deadline)}` : ""}
-        ${x.dropoff != null ? `<br>🫴🏼 สถานที่ส่ง: ${esc(x.dropoff)}` : ""}
-        ${x.pickup != null ? `<br>✅ สถานที่รับ: ${esc(x.pickup)}` : ""}
-      </div>
-      </div>
-    </div>
-        ${x.note ? `<div class="note">📝 ${esc(x.note)}</div>` : ""}
-    <div class="price">
-      ${x.kg != null ? `<span class="stock">📦 เหลือ ${x.kg} kg</span><br>` : ""}
-      ${x.bags != null ? `<span class="stock">🧳 เหลือ ${x.bags} ใบ</span><br>` : ""}
-      ${x.pricePerKg == null && x.pricePerBag == null ? `<span class="stock">💬 สอบถามราคากับผู้เดินทาง</span>` : ""}
-      ${x.pricePerKg != null ? `⚖️ ${showPrice(x.pricePerKg)} ${x.currency} / kg<br>` : ""}
-${x.pricePerBag != null ? `💰 ${showPrice(x.pricePerBag)} ${x.currency} / ใบ` : ""}    
-      </div>
-<div class="contact-row">
-  <a class="contact" href="${x.contact}" target="_blank" rel="noopener noreferrer"
-     onclick="copyMsg(this)" data-from="${x.from}" data-to="${x.to}" data-date="${x.date}">แชท</a>
-  ${x.post
-    ? `<a class="contact alt" href="${esc(x.post)}" target="_blank" rel="noopener noreferrer">ดูโพสต์</a>`
-    : `<a class="contact alt" href="${x.profile}" target="_blank" rel="noopener noreferrer"
-         onclick="copyMsg(this)" data-from="${x.from}" data-to="${x.to}" data-date="${x.date}">โปรไฟล์</a>`}
-</div>
-</article>
-`).join("");
-}
+                if (item.source_url) {
+          try {
+            const profileUrl = new URL(item.source_url);
+            const host = profileUrl.hostname.toLowerCase();
 
-function copyMsg(el) {
-  const d = el.dataset;
-  const msg = `สวัสดีครับ/ค่ะ สนใจฝากน้ำหนักเที่ยวบิน ${cityTH[d.from]}-${cityTH[d.to]} วันที่ ${formatDate(d.date)} ยังมีที่ว่างไหมครับ/คะ`;
-  const fallback = () => {
-    const t = document.createElement("textarea");
-    t.value = msg; document.body.appendChild(t); t.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    t.remove();
-  };
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(msg).catch(fallback);
-  } else {
-    fallback();
-  }
-}
+            if (
+              (profileUrl.protocol === "https:" ||
+                profileUrl.protocol === "http:") &&
+              (host === "facebook.com" || host.endsWith(".facebook.com"))
+            ) {
+              const profile = document.createElement("a");
+              profile.className = "contact profile-link";
+              profile.href = profileUrl.href;
+              profile.target = "_blank";
+              profile.rel = "noopener noreferrer";
+                            profile.textContent = "โปรไฟล์";
+              profile.addEventListener("click", function () {
+                copyInquiry(item);
+              });
+              card.appendChild(profile);
+            }
+          } catch (e) {
+            // ไม่แสดงลิงก์ที่ไม่ถูกต้อง
+          }
+        }
 
-function resetSearch() {
-  document.getElementById("dateFrom").value = "";
-  document.getElementById("dateTo").value = "";
-  syncDateText();
-  document.getElementById("sort").value = "date";
-  document.getElementById("poster").value = "all";
-  document.getElementById("q").value = "";
-  setupRoute(currentRoute);
-}
+        listingContainer.appendChild(card);
+      });
+    }
 
-function fmtDMY(v) {
-  if (!v) return "วว/ดด/ปปปป";
-  const [y, m, d] = v.split("-");
-  return `${d}/${m}/${y}`;
-}
+        const cityTH = { Bangkok: "กรุงเทพฯ", Cairo: "ไคโร" };
 
-function syncDateText() {
-  [["dateFrom","dateFromText"],["dateTo","dateToText"]].forEach(([i, t]) => {
-    const v = document.getElementById(i).value;
-    const el = document.getElementById(t);
-    el.textContent = fmtDMY(v);
-    el.classList.toggle("placeholder", !v);
-  });
-}
+    function copyInquiry(item) {
+      const from = cityTH[item.origin] || item.origin || "";
+      const to = cityTH[item.destination] || item.destination || "";
 
-["dateFrom","dateTo"].forEach(id =>
-  document.getElementById(id).addEventListener("change", () => {
-    syncDateText();
-    searchListings();
-  }));
-["dateFrom","dateTo"].forEach(id => {
-  const inp = document.getElementById(id);
-  inp.addEventListener("click", () => {
-    try { inp.showPicker(); } catch (e) {}
-  });
-});
+      const dateText = new Date(item.travel_date + "T00:00:00")
+        .toLocaleDateString("th-TH", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
 
-document.getElementById("q").addEventListener("input", searchListings);
-limitDateInputs();
-syncDateText();
-setupRoute("TH-EG");
-</script>
+      const message =
+        "สวัสดีครับ/ค่ะ สนใจฝากน้ำหนักเที่ยวบิน " +
+        from + "-" + to + " วันที่ " + dateText +
+        " ยังมีที่ว่างไหมครับ/คะ";
+
+      function fallbackCopy() {
+        const box = document.createElement("textarea");
+        box.value = message;
+        document.body.appendChild(box);
+        box.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        box.remove();
+      }
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(message).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function setDirection(direction) {
+      if (selectedDirection === direction) {
+        direction = "";
+      }
+
+      selectedDirection = direction;
+
+      document.getElementById("thToEg")
+        .classList.toggle("active", direction === "TH_TO_EG");
+
+      document.getElementById("egToTh")
+        .classList.toggle("active", direction === "EG_TO_TH");
+
+      listingHeading.textContent =
+        direction === "TH_TO_EG"
+          ? "ประกาศไทย → อียิปต์"
+          : direction === "EG_TO_TH"
+            ? "ประกาศอียิปต์ → ไทย"
+            : "ประกาศล่าสุด";
+
+      renderListings();
+    }
+
+    document.getElementById("thToEg")
+      .addEventListener("click", () => setDirection("TH_TO_EG"));
+
+    document.getElementById("egToTh")
+      .addEventListener("click", () => setDirection("EG_TO_TH"));
+
+    document.getElementById("searchButton")
+      .addEventListener("click", renderListings);
+
+        searchInput.addEventListener("input", renderListings);
+    posterFilter.addEventListener("change", renderListings);
+        sortFilter.addEventListener("change", renderListings);
+    dateFrom.addEventListener("change", renderListings);
+    dateTo.addEventListener("change", renderListings);
+
+    document.getElementById("clearDates")
+      .addEventListener("click", function () {
+        dateFrom.value = "";
+        dateTo.value = "";
+        renderListings();
+      });
+
+    loadListings();
+  </script>
 
 <script data-goatcounter="https://thaiegypt.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
-</body>
-</html>
+</body></html>
