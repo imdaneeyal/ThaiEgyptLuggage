@@ -40,6 +40,73 @@ function formatPriceText(item) {
   return parts.length ? parts.join(" หรือ ") : "-";
 }
 
+// สร้างบรรทัดลิงก์ ปลอดภัย: รับเฉพาะ https:// หรือ http://
+function makeLinkLine(label, url) {
+  const p = document.createElement("p");
+  p.append(label + ": ");
+
+  if (url && /^https?:\/\//i.test(url)) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.textContent = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    p.appendChild(a);
+  } else {
+    p.append(url || "-");
+  }
+
+  return p;
+}
+
+// สร้างบรรทัดข้อมูลประกาศครบทุกฟิลด์ (ใช้ร่วมกันหลายแผง)
+function buildListingDetails(item) {
+  const lines = [];
+
+  function add(text, className) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    if (className) p.className = className;
+    lines.push(p);
+  }
+
+  add(`เส้นทาง: ${item.direction || "-"} | ${item.origin || "-"} → ${item.destination || "-"}`);
+  add(`วันเดินทาง: ${item.travel_date || "-"}`);
+  add(`พื้นที่: ${item.capacity_kg ?? "-"} กก.`);
+  add(`ราคา: ${formatPriceText(item)}`);
+  add(`ประเภทผู้โพสต์: ${posterLabels[item.poster_type] || "ไม่ระบุ"}`);
+  add(`จุดฝากของ: ${item.dropoff_point || "-"}`);
+  add(`จุดรับของ: ${item.pickup_point || "-"}`);
+  add(`รายละเอียด: ${item.description || "-"}`);
+  add(`วันสุดท้ายของการรับฝาก: ${item.expires_at || "ไม่ระบุ"}`);
+  lines.push(makeLinkLine("ช่องทางติดต่อ", item.contact_url));
+  lines.push(makeLinkLine("ลิงก์ต้นทาง (source_url)", item.source_url));
+  add(
+    `ที่มา: ${item.source_type || "-"} | สถานะ: ${item.status || "-"} | ` +
+    `หมวด: ${item.category || "-"} | วิธีติดต่อ: ${item.contact_method || "-"}`,
+    "report-meta"
+  );
+
+  return lines;
+}
+
+// ห่อรายละเอียดทั้งหมดไว้ในกล่องพับ/ขยาย
+function buildCollapsibleDetails(item) {
+  const box = document.createElement("details");
+  box.style.margin = "8px 0";
+
+  const summary = document.createElement("summary");
+  summary.textContent = "ดูรายละเอียดทั้งหมด";
+  summary.style.cursor = "pointer";
+  summary.style.fontWeight = "bold";
+  summary.style.color = "#1d3557";
+
+  box.appendChild(summary);
+  buildListingDetails(item).forEach(line => box.appendChild(line));
+
+  return box;
+}
+
 // ตรวจสอบสิทธิ์ Admin
 async function verifyAdmin() {
   const { data: { user }, error } =
@@ -72,7 +139,8 @@ async function loadListings() {
 
   const { data, error } = await supabaseClient
     .from("listings")
-    .select("*")
+        .select("*")
+    .order("travel_date", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -123,17 +191,23 @@ async function loadListings() {
     const description = document.createElement("p");
     description.textContent = `รายละเอียด: ${item.description || "-"}`;
 
-    const contact = document.createElement("p");
-    if (item.contact_url) {
-      const link = document.createElement("a");
-      link.href = item.contact_url;
-      link.textContent = "เปิดช่องทางติดต่อ";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      contact.appendChild(link);
-    } else {
-      contact.textContent = "ไม่มีข้อมูลติดต่อ";
-    }
+        const dropoff = document.createElement("p");
+    dropoff.textContent = `จุดฝากของ: ${item.dropoff_point || "-"}`;
+
+    const pickup = document.createElement("p");
+    pickup.textContent = `จุดรับของ: ${item.pickup_point || "-"}`;
+
+    const expires = document.createElement("p");
+        expires.textContent = `วันสุดท้ายของการรับฝาก: ${item.expires_at || "ไม่ระบุ"}`;
+
+    const contact = makeLinkLine("ช่องทางติดต่อ", item.contact_url);
+    const source = makeLinkLine("ลิงก์ต้นทาง (source_url)", item.source_url);
+
+    const meta = document.createElement("p");
+    meta.className = "report-meta";
+    meta.textContent =
+      `ที่มา: ${item.source_type || "-"} | สถานะ: ${item.status || "-"} | ` +
+      `หมวด: ${item.category || "-"} | วิธีติดต่อ: ${item.contact_method || "-"}`;
 
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -149,15 +223,20 @@ async function loadListings() {
     rejectButton.addEventListener("click", () => updateStatus(item.id, "rejected"));
 
     actions.append(approveButton, rejectButton);
-        card.append(
+            card.append(
       title,
       details,
       date,
       capacity,
       price,
       poster,
+      dropoff,
+      pickup,
       description,
+      expires,
       contact,
+      source,
+      meta,
       actions
     );
     listingContainer.appendChild(card);
@@ -195,7 +274,7 @@ async function loadReports() {
 
   const { data: reportedListings } = await supabaseClient
     .from("listings")
-    .select("id, title, status")
+        .select("*")
     .in("id", listingIds);
 
   const listingMap = {};
@@ -264,7 +343,8 @@ async function loadReports() {
       actions.appendChild(takeDownButton);
     }
 
-    card.append(title, reason, details, meta, link, actions);
+            const listingInfo = listing ? [buildCollapsibleDetails(listing)] : [];
+    card.append(title, reason, details, meta, ...listingInfo, link, actions);
     reportContainer.appendChild(card);
   });
 }
@@ -275,8 +355,10 @@ async function loadApprovedListings() {
 
   const { data, error } = await supabaseClient
     .from("listings")
-            .select("id, title, direction, origin, destination, travel_date, capacity_kg, price_per_kg, description")
-    .eq("status", "approved")
+            .select("*")
+        .eq("status", "approved")
+        .gte("travel_date", new Date().toISOString().slice(0, 10))
+    .order("travel_date", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -385,7 +467,7 @@ async function loadApprovedListings() {
     });
 
     actions.append(editButton, descButton, fullButton, takeDownButton);
-    card.append(title, route, date, stock, link, actions, descBox);
+            card.append(title, route, date, stock, buildCollapsibleDetails(item), link, actions, descBox);
     approvedContainer.appendChild(card);
   });
 }
