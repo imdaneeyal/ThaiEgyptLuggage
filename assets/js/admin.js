@@ -133,6 +133,154 @@ async function verifyAdmin() {
   return true;
 }
 
+// สร้างฟอร์มแก้ไขประกาศทุกฟิลด์ (ใช้ในแผงรออนุมัติ)
+function buildEditForm(item, status, onSaved) {
+  const box = document.createElement("div");
+  box.hidden = true;
+  box.style.cssText =
+    "margin-top:12px;padding:12px;border:1px solid #d8dce5;border-radius:8px;background:#f8f9fc;";
+
+  const inputStyle =
+    "width:100%;padding:8px;border:1px solid #d8dce5;border-radius:6px;" +
+    "font-family:inherit;font-size:14px;margin:4px 0 10px;";
+
+  const fields = {};
+
+  function addField(key, label, type, value) {
+    const wrap = document.createElement("label");
+    wrap.style.display = "block";
+    wrap.append(label);
+
+    let input;
+    if (type === "textarea") {
+      input = document.createElement("textarea");
+      input.style.minHeight = "80px";
+    } else if (type === "direction") {
+      input = document.createElement("select");
+      [["TH_TO_EG", "TH_TO_EG (ไทย → อียิปต์)"],
+       ["EG_TO_TH", "EG_TO_TH (อียิปต์ → ไทย)"]].forEach(([v, t]) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = t;
+        input.appendChild(o);
+      });
+    } else if (type === "poster") {
+      input = document.createElement("select");
+      [["", "ไม่ระบุ"], ["traveler", "ผู้เดินทางเอง"]].forEach(([v, t]) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = t;
+        input.appendChild(o);
+      });
+    } else {
+      input = document.createElement("input");
+      input.type = type;
+      if (type === "number") input.step = "any";
+    }
+
+    input.style.cssText += inputStyle;
+    input.value = value ?? "";
+    wrap.appendChild(input);
+    box.appendChild(wrap);
+    fields[key] = input;
+  }
+
+  addField("title", "หัวข้อ", "text", item.title);
+  addField("direction", "เส้นทาง", "direction", item.direction);
+  addField("origin", "ต้นทาง", "text", item.origin);
+  addField("destination", "ปลายทาง", "text", item.destination);
+  addField("travel_date", "วันเดินทาง", "date", item.travel_date);
+  addField("capacity_kg", "พื้นที่ (กก.)", "number", item.capacity_kg);
+  addField("price_per_kg", "ราคาต่อกก.", "number", item.price_per_kg);
+  addField("price_per_bag", "ราคาต่อใบ", "number", item.price_per_bag);
+  addField("poster_type", "ประเภทผู้โพสต์", "poster", item.poster_type);
+  addField("dropoff_point", "จุดฝากของ", "text", item.dropoff_point);
+  addField("pickup_point", "จุดรับของ", "text", item.pickup_point);
+  addField("description", "รายละเอียด", "textarea", item.description);
+  addField("expires_at", "วันสุดท้ายของการรับฝาก", "date", item.expires_at);
+  addField("contact_url", "ช่องทางติดต่อ", "text", item.contact_url);
+  addField("source_url", "ลิงก์ต้นทาง", "text", item.source_url);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const saveButton = document.createElement("button");
+  saveButton.className = "approve";
+  saveButton.textContent = "บันทึกการแก้ไข";
+  saveButton.addEventListener("click", async () => {
+    const text = k => {
+      const v = fields[k].value.trim();
+      return v === "" ? null : v;
+    };
+    const num = k => {
+      const v = fields[k].value.trim();
+      return v === "" ? null : Number(v);
+    };
+
+    const updates = {
+      title: text("title"),
+      direction: fields.direction.value,
+      origin: text("origin"),
+      destination: text("destination"),
+      travel_date: text("travel_date"),
+      capacity_kg: num("capacity_kg"),
+      price_per_kg: num("price_per_kg"),
+      price_per_bag: num("price_per_bag"),
+      poster_type: text("poster_type"),
+      dropoff_point: text("dropoff_point"),
+      pickup_point: text("pickup_point"),
+      description: text("description"),
+      expires_at: text("expires_at"),
+      contact_url: text("contact_url"),
+      source_url: text("source_url")
+    };
+
+    if (updates.capacity_kg !== null && !(updates.capacity_kg > 0)) {
+      alert("น้ำหนักต้องมากกว่า 0 (หรือเว้นว่าง)");
+      return;
+    }
+    if (updates.price_per_kg !== null && !(updates.price_per_kg >= 0)) {
+      alert("ราคาต่อกก.ไม่ถูกต้อง");
+      return;
+    }
+    if (updates.price_per_bag !== null && !(updates.price_per_bag >= 0)) {
+      alert("ราคาต่อใบไม่ถูกต้อง");
+      return;
+    }
+
+    saveButton.disabled = true;
+
+    const { error } = await supabaseClient
+      .from("listings")
+      .update(updates)
+            .eq("id", item.id)
+      .eq("status", status);
+
+    saveButton.disabled = false;
+
+    if (error) {
+      console.error("edit pending listing error:", error);
+      alert("บันทึกไม่สำเร็จ: " + error.message);
+      return;
+    }
+
+        alert("บันทึกการแก้ไขเรียบร้อย");
+    onSaved();
+  });
+
+  const cancelButton = document.createElement("button");
+  cancelButton.className = "dismiss";
+  cancelButton.textContent = "ยกเลิก";
+  cancelButton.addEventListener("click", () => {
+    box.hidden = true;
+  });
+
+  actions.append(saveButton, cancelButton);
+  box.appendChild(actions);
+
+  return box;
+}
+
 // โหลดข้อมูลประกาศ
 async function loadListings() {
   message.textContent = "กำลังโหลดข้อมูล...";
@@ -222,8 +370,18 @@ async function loadListings() {
     rejectButton.textContent = "ปฏิเสธ";
     rejectButton.addEventListener("click", () => updateStatus(item.id, "rejected"));
 
-    actions.append(approveButton, rejectButton);
+            const editForm = buildEditForm(item, "pending", loadListings);
+
+    const editPendingButton = document.createElement("button");
+    editPendingButton.className = "dismiss";
+    editPendingButton.textContent = "แก้ไข";
+    editPendingButton.addEventListener("click", () => {
+      editForm.hidden = !editForm.hidden;
+    });
+
+    actions.append(approveButton, rejectButton, editPendingButton);
             card.append(
+
       title,
       details,
       date,
@@ -236,8 +394,9 @@ async function loadListings() {
       expires,
       contact,
       source,
-      meta,
-      actions
+            meta,
+      actions,
+      editForm
     );
     listingContainer.appendChild(card);
   });
@@ -421,53 +580,17 @@ async function loadApprovedListings() {
       )
     );
 
-        const editButton = document.createElement("button");
+            const editForm = buildEditForm(item, "approved", loadApprovedListings);
+
+    const editButton = document.createElement("button");
     editButton.className = "dismiss";
-    editButton.textContent = "แก้ราคา / น้ำหนัก";
-    editButton.addEventListener("click", () => editListing(item));
-
-        const descButton = document.createElement("button");
-    descButton.className = "dismiss";
-    descButton.textContent = "แก้รายละเอียด";
-
-    const descBox = document.createElement("div");
-    descBox.hidden = true;
-    descBox.style.marginTop = "12px";
-
-    const descInput = document.createElement("textarea");
-    descInput.value = item.description || "";
-    descInput.maxLength = 2000;
-    descInput.style.cssText =
-      "width:100%;min-height:110px;padding:10px;border:1px solid #d8dce5;" +
-      "border-radius:6px;font-family:inherit;font-size:14px;";
-
-    const descActions = document.createElement("div");
-    descActions.className = "actions";
-
-    const descSave = document.createElement("button");
-    descSave.className = "approve";
-    descSave.textContent = "บันทึก";
-    descSave.addEventListener("click", () =>
-      saveDescription(item.id, descInput.value, descSave)
-    );
-
-    const descCancel = document.createElement("button");
-    descCancel.className = "dismiss";
-    descCancel.textContent = "ยกเลิก";
-    descCancel.addEventListener("click", () => {
-      descInput.value = item.description || "";
-      descBox.hidden = true;
+    editButton.textContent = "แก้ไข";
+    editButton.addEventListener("click", () => {
+      editForm.hidden = !editForm.hidden;
     });
 
-    descActions.append(descSave, descCancel);
-    descBox.append(descInput, descActions);
-
-    descButton.addEventListener("click", () => {
-      descBox.hidden = !descBox.hidden;
-    });
-
-    actions.append(editButton, descButton, fullButton, takeDownButton);
-            card.append(title, route, date, stock, buildCollapsibleDetails(item), link, actions, descBox);
+        actions.append(editButton, fullButton, takeDownButton);
+            card.append(title, route, date, stock, buildCollapsibleDetails(item), link, actions, editForm);
     approvedContainer.appendChild(card);
   });
 }
