@@ -646,29 +646,27 @@
 
     async function loadListings() {
       const { data, error } = await supabaseClient
-        .from("listings")
-                .select(`
-          id,
-          title,
-          direction,
-          origin,
-          destination,
-          travel_date,
-          capacity_kg,
-          price_per_kg,
-          price_per_bag,
-          poster_type,
-          dropoff_point,
-          pickup_point,
-          source_url,
-          currency,
-          description,
-          contact_url
-        `)
-                .eq("status", "approved")
-        .eq("category", "luggage")
-        .gt("travel_date", new Date().toISOString().slice(0, 10))
-        .order("travel_date", { ascending: true });
+        .from("active_listings")
+.select(`
+  id,
+  title,
+  direction,
+  origin,
+  destination,
+  travel_date,
+  capacity_kg,
+  price_per_kg,
+  price_per_bag,
+  poster_type,
+  dropoff_point,
+  pickup_point,
+  source_url,
+  currency,
+  description,
+  contact_url
+`)
+.eq("category", "luggage")
+.order("travel_date", { ascending: true });
       if (error) {
         listingContainer.innerHTML = "";
         const message = document.createElement("div");

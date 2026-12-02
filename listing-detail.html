@@ -387,29 +387,27 @@ function formatDate(dateString) {
     }
 
     const { data, error } = await supabaseClient
-      .from("listings")
-      .select(`
-        id,
-        title,
-        direction,
-        origin,
-        destination,
-        travel_date,
-        capacity_kg,
-        price_per_kg,
-        currency,
-        category,
-        description,
-                contact_method,
-        contact_url,
-        poster_type,
-        dropoff_point,
-        pickup_point
-      `)
-      .eq("id", id)
-      .eq("status", "approved")
-      .gt("travel_date", new Date().toISOString().slice(0, 10))
-      .maybeSingle();
+  .from("active_listings")
+  .select(`
+    id,
+    title,
+    direction,
+    origin,
+    destination,
+    travel_date,
+    capacity_kg,
+    price_per_kg,
+    currency,
+    category,
+    description,
+    contact_method,
+    contact_url,
+    poster_type,
+    dropoff_point,
+    pickup_point
+  `)
+  .eq("id", id)
+  .maybeSingle();
 
     if (error) {
       showMessage("โหลดข้อมูลไม่สำเร็จ: " + error.message);
