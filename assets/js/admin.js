@@ -133,6 +133,84 @@ async function verifyAdmin() {
   return true;
 }
 
+const THAI_PLACES = [
+  "กรุงเทพฯ","กระบี่","กาญจนบุรี","กาฬสินธุ์","กำแพงเพชร","ขอนแก่น","จันทบุรี","ฉะเชิงเทรา","ชลบุรี","ชัยนาท","ชัยภูมิ",
+  "ชุมพร","เชียงราย","เชียงใหม่","ตรัง","ตราด","ตาก","นครนายก","นครปฐม","นครพนม","นครราชสีมา","นครศรีธรรมราช","นครสวรรค์",
+  "นนทบุรี","นราธิวาส","น่าน","บึงกาฬ","บุรีรัมย์","ปทุมธานี","ประจวบคีรีขันธ์","ปราจีนบุรี","ปัตตานี","พระนครศรีอยุธยา",
+  "พะเยา","พังงา","พัทลุง","พิจิตร","พิษณุโลก","เพชรบุรี","เพชรบูรณ์","แพร่","ภูเก็ต","มหาสารคาม","มุกดาหาร","แม่ฮ่องสอน",
+  "ยโสธร","ยะลา","ร้อยเอ็ด","ระนอง","ระยอง","ราชบุรี","ลพบุรี","ลำปาง","ลำพูน","เลย","ศรีสะเกษ","สกลนคร","สงขลา","สตูล",
+  "สมุทรปราการ","สมุทรสงคราม","สมุทรสาคร","สระแก้ว","สระบุรี","สิงห์บุรี","สุโขทัย","สุพรรณบุรี","สุราษฎร์ธานี","สุรินทร์",
+  "หนองคาย","หนองบัวลำภู","อ่างทอง","อำนาจเจริญ","อุดรธานี","อุตรดิตถ์","อุทัยธานี","อุบลราชธานี"
+];
+const EGYPT_PLACES = [
+  "الدراسة","البعوث","مدينة نصر","الحي العاشر","الحي السابع","الحي الثامن","باب الشعرية","وسط البلد","مصر الجديدة",
+  "المعادي","القاهرة الجديدة","الجيزة","6 أكتوبر","القليوبية","الشرقية","الإسكندرية"
+];
+const OTHER_PLACE = "__other__";
+
+// สร้าง dropdown เลือกสถานที่ แบ่งกลุ่ม ไทย / อียิปต์ + ช่องพิมพ์เอง
+// คืน { wrap, getValue } ให้ buildEditForm ใช้อ่านค่าตอนบันทึก
+function buildPlacePicker(label, current, inputStyle) {
+  const wrap = document.createElement("label");
+  wrap.style.display = "block";
+  wrap.append(label);
+
+  const sel = document.createElement("select");
+  sel.style.cssText += inputStyle;
+
+  const empty = document.createElement("option");
+  empty.value = "";
+  empty.textContent = "ไม่ระบุ";
+  sel.appendChild(empty);
+
+  [["🇹🇭 ไทย", THAI_PLACES], ["🇪🇬 อียิปต์", EGYPT_PLACES]].forEach(([groupLabel, list]) => {
+    const group = document.createElement("optgroup");
+    group.label = groupLabel;
+    list.forEach(place => {
+      const o = document.createElement("option");
+      o.value = place;
+      o.textContent = place;
+      group.appendChild(o);
+    });
+    sel.appendChild(group);
+  });
+
+  const other = document.createElement("option");
+  other.value = OTHER_PLACE;
+  other.textContent = "อื่น ๆ (พิมพ์เอง)";
+  sel.appendChild(other);
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 150;
+  input.placeholder = "พิมพ์ชื่อสถานที่";
+  input.style.cssText += inputStyle;
+  input.hidden = true;
+
+  const known = [...THAI_PLACES, ...EGYPT_PLACES];
+  if (current && known.includes(current)) {
+    sel.value = current;
+  } else if (current) {
+    sel.value = OTHER_PLACE;
+    input.value = current;
+    input.hidden = false;
+  }
+
+  sel.addEventListener("change", () => {
+    input.hidden = sel.value !== OTHER_PLACE;
+  });
+
+  wrap.append(sel, input);
+
+  return {
+    wrap,
+    getValue: () => {
+      if (sel.value === OTHER_PLACE) return input.value.trim() || null;
+      return sel.value || null;
+    }
+  };
+}
+
 // สร้างฟอร์มแก้ไขประกาศทุกฟิลด์ (ใช้ในแผงรออนุมัติ)
 function buildEditForm(item, status, onSaved) {
   const box = document.createElement("div");
@@ -166,7 +244,7 @@ function buildEditForm(item, status, onSaved) {
       });
     } else if (type === "poster") {
       input = document.createElement("select");
-      [["", "ไม่ระบุ"], ["traveler", "ผู้เดินทางเอง"]].forEach(([v, t]) => {
+            [["", "ไม่ระบุ"], ["traveler", "ผู้เดินทางเอง"], ["agent", "ผ่านตัวแทน"]].forEach(([v, t]) => {
         const o = document.createElement("option");
         o.value = v;
         o.textContent = t;
@@ -194,8 +272,10 @@ function buildEditForm(item, status, onSaved) {
   addField("price_per_kg", "ราคาต่อกก.", "number", item.price_per_kg);
   addField("price_per_bag", "ราคาต่อใบ", "number", item.price_per_bag);
   addField("poster_type", "ประเภทผู้โพสต์", "poster", item.poster_type);
-  addField("dropoff_point", "จุดฝากของ", "text", item.dropoff_point);
-  addField("pickup_point", "จุดรับของ", "text", item.pickup_point);
+    const dropoffPicker = buildPlacePicker("จุดฝากของ", item.dropoff_point, inputStyle);
+  box.appendChild(dropoffPicker.wrap);
+  const pickupPicker = buildPlacePicker("จุดรับของ", item.pickup_point, inputStyle);
+  box.appendChild(pickupPicker.wrap);
   addField("description", "รายละเอียด", "textarea", item.description);
   addField("expires_at", "วันสุดท้ายของการรับฝาก", "date", item.expires_at);
   addField("contact_url", "ช่องทางติดต่อ", "text", item.contact_url);
@@ -227,8 +307,8 @@ function buildEditForm(item, status, onSaved) {
       price_per_kg: num("price_per_kg"),
       price_per_bag: num("price_per_bag"),
       poster_type: text("poster_type"),
-      dropoff_point: text("dropoff_point"),
-      pickup_point: text("pickup_point"),
+      dropoff_point: dropoffPicker.getValue(),
+      pickup_point: pickupPicker.getValue(),
       description: text("description"),
       expires_at: text("expires_at"),
       contact_url: text("contact_url"),

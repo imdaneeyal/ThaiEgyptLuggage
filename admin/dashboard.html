@@ -90,7 +90,17 @@
 
     .dismiss { background: #6c757d; color: white; }
 
-    .panel + .panel { margin-top: 25px; }
+        .panel + .panel { margin-top: 25px; }
+
+    .place-edit { margin-top: 12px; padding: 12px; background: #f3f5f9; border-radius: 8px; }
+    .place-edit label { display: block; font-size: 13px; font-weight: bold; margin: 8px 0 4px; }
+    .place-edit select, .place-edit input {
+      width: 100%; padding: 9px; border: 1px solid #d8dce5; border-radius: 6px; font-size: 14px; background: white;
+    }
+    .place-edit input { margin-top: 6px; }
+    .place-edit .save { background: #1d3557; color: white; margin-top: 10px; }
+    .place-edit .cancel { background: #6c757d; color: white; margin: 10px 0 0 6px; }
+    .btn-place { background: #1d3557; color: white; }
 
     a { color: #1d6bb5; overflow-wrap: anywhere; }
 
@@ -145,7 +155,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/js/supabase.js"></script>
-  <script src="../assets/js/admin.js"></script>
+    <script src="../assets/js/admin.js"></script>
 
 </body>
 </html>
